@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09131d" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="2027 Plan" />
+  <meta name="description" content="2027 yılı için alışkanlık takibi, yapılacaklar listesi, günlük ve hedef planlayıcısı." />
+  <title>2027 Planlayıcı — Alışkanlık, Görev ve Günlük</title>
+
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="glass-card app-header">
+      <div class="brand-wrap">
+        <div class="brand-mark">2027</div>
+        <div>
+          <h1 class="brand-title">
+            <span>2027 Planlayıcı</span>
+            <span id="year-badge" class="pill pill-accent tabular-nums">1 / 365</span>
+          </h1>
+          <p class="brand-sub">Alışkanlıklar, yapılacaklar ve günlüğün tek yerde</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-theme-toggle" type="button" class="glass-btn glass-btn-icon" title="Temayı değiştir (Koyu / Açık Cam)" aria-label="Temayı değiştir">
+          <svg id="icon-sun" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" />
+            <line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+          </svg>
+          <svg id="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+
+        <button id="btn-open-sync" type="button" class="glass-btn" title="Yedekle, aktar ve telefona kur">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+            <line x1="12" y1="18" x2="12.01" y2="18" />
+          </svg>
+          <span>Yedek / Kur</span>
+        </button>
+
+        <button id="btn-open-add-todo" type="button" class="glass-btn">
+          <span>+ Görev</span>
+        </button>
+
+        <button id="btn-open-add-habit" type="button" class="glass-btn glass-btn-primary">
+          <span>+ Alışkanlık</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Desktop Navigation -->
+    <nav class="glass-nav" aria-label="Ana Menü">
+      <button type="button" data-tab="today" class="nav-tab active">Bugün</button>
+      <button type="button" data-tab="todos" class="nav-tab">Yapılacaklar</button>
+      <button type="button" data-tab="journal" class="nav-tab">Günlük</button>
+      <button type="button" data-tab="week" class="nav-tab">Haftalık</button>
+      <button type="button" data-tab="year" class="nav-tab">2027 &amp; Hedefler</button>
+    </nav>
+
+    <!-- Dynamic Main Content -->
+    <main id="main-content" class="stack" style="margin-top: 14px;"></main>
+  </div>
+
+  <!-- Mobile Bottom Glass Dock -->
+  <nav class="mobile-dock" aria-label="Mobil Menü">
+    <button type="button" data-tab="today" class="mobile-tab active">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9" />
+        <polyline points="9 12 11 14 15 10" />
+      </svg>
+      <span>Bugün</span>
+    </button>
+    <button type="button" data-tab="todos" class="mobile-tab">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="8" y1="6" x2="21" y2="6" />
+        <line x1="8" y1="12" x2="21" y2="12" />
+        <line x1="8" y1="18" x2="21" y2="18" />
+        <line x1="3" y1="6" x2="3.01" y2="6" />
+        <line x1="3" y1="12" x2="3.01" y2="12" />
+        <line x1="3" y1="18" x2="3.01" y2="18" />
+      </svg>
+      <span>Görevler</span>
+    </button>
+    <button type="button" data-tab="journal" class="mobile-tab">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+      </svg>
+      <span>Günlük</span>
+    </button>
+    <button type="button" data-tab="week" class="mobile-tab">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+        <line x1="16" y1="2" x2="16" y2="6" />
+        <line x1="8" y1="2" x2="8" y2="6" />
+        <line x1="3" y1="10" x2="21" y2="10" />
+      </svg>
+      <span>Hafta</span>
+    </button>
+    <button type="button" data-tab="year" class="mobile-tab">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="20" x2="18" y2="10" />
+        <line x1="12" y1="20" x2="12" y2="4" />
+        <line x1="6" y1="20" x2="6" y2="14" />
+      </svg>
+      <span>2027</span>
+    </button>
+  </nav>
+
+  <!-- Habit Modal -->
+  <div id="habit-modal" class="modal-backdrop hidden">
+    <div class="modal-panel stack">
+      <div class="row-between">
+        <h2 id="habit-modal-title" class="sec-title">Yeni Alışkanlık</h2>
+        <button id="close-habit-modal" type="button" class="glass-btn glass-btn-icon glass-btn-sm" aria-label="Kapat">✕</button>
+      </div>
+      <form id="habit-form" class="stack">
+        <input type="hidden" id="habit-id" />
+        <div>
+          <label for="habit-name" class="field-label">Alışkanlık Adı</label>
+          <input id="habit-name" class="glass-input" type="text" required maxlength="60" placeholder="Örn. 20 dk kitap oku" />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="habit-category" class="field-label">Kategori</label>
+            <select id="habit-category" class="glass-select">
+              <option value="Sağlık">Sağlık &amp; Spor</option>
+              <option value="Zihin">Zihin &amp; Huzur</option>
+              <option value="Üretkenlik">Üretkenlik</option>
+              <option value="Gelişim">Kişisel Gelişim</option>
+              <option value="Finans">Finans &amp; Düzen</option>
+            </select>
+          </div>
+          <div>
+            <label for="habit-frequency" class="field-label">Sıklık</label>
+            <select id="habit-frequency" class="glass-select">
+              <option value="daily">Her gün</option>
+              <option value="weekdays">Hafta içi (Pzt-Cum)</option>
+              <option value="weekends">Hafta sonu (Cmt-Paz)</option>
+              <option value="weekly3">Haftada 3 gün</option>
+              <option value="weekly4">Haftada 4 gün</option>
+              <option value="weekly5">Haftada 5 gün</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <span class="field-label">Takip Türü</span>
+          <div class="grid-2">
+            <label class="glass-subcard" style="padding: 9px 12px; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px;">
+              <input type="radio" name="habit-type" value="check" checked />
+              <span>Yapıldı / Yapılmadı</span>
+            </label>
+            <label class="glass-subcard" style="padding: 9px 12px; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px;">
+              <input type="radio" name="habit-type" value="counter" />
+              <span>Hedef Sayısı (+1)</span>
+            </label>
+          </div>
+        </div>
+        <div id="counter-fields" class="grid-2 hidden">
+          <div>
+            <label for="habit-target" class="field-label">Günlük Hedef</label>
+            <input id="habit-target" class="glass-input tabular-nums" type="number" min="1" max="500" value="8" />
+          </div>
+          <div>
+            <label for="habit-unit" class="field-label">Birim</label>
+            <input id="habit-unit" class="glass-input" type="text" maxlength="16" value="bardak" placeholder="bardak, dk, sayfa" />
+          </div>
+        </div>
+        <div>
+          <label for="habit-cue" class="field-label">Hatırlatıcı İpucu (İsteğe bağlı)</label>
+          <input id="habit-cue" class="glass-input" type="text" maxlength="80" placeholder="Örn. Sabah kahvesinden sonra" />
+        </div>
+        <div class="row-between" style="padding-top: 4px;">
+          <button id="btn-delete-habit" type="button" class="glass-btn glass-btn-danger hidden">Sil</button>
+          <div style="display:flex; gap:8px; margin-left:auto;">
+            <button id="cancel-habit-modal" type="button" class="glass-btn">İptal</button>
+            <button type="submit" class="glass-btn glass-btn-primary">Kaydet</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Todo Modal -->
+  <div id="todo-modal" class="modal-backdrop hidden">
+    <div class="modal-panel stack">
+      <div class="row-between">
+        <h2 id="todo-modal-title" class="sec-title">Yeni Yapılacak</h2>
+        <button id="close-todo-modal" type="button" class="glass-btn glass-btn-icon glass-btn-sm" aria-label="Kapat">✕</button>
+      </div>
+      <form id="todo-form" class="stack">
+        <input type="hidden" id="todo-id" />
+        <div>
+          <label for="todo-title" class="field-label">Görev Başlığı</label>
+          <input id="todo-title" class="glass-input" type="text" required maxlength="100" placeholder="Örn. Fatura ödemelerini kontrol et" />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="todo-priority" class="field-label">Öncelik</label>
+            <select id="todo-priority" class="glass-select">
+              <option value="medium">Orta</option>
+              <option value="high">Yüksek</option>
+              <option value="low">Düşük</option>
+            </select>
+          </div>
+          <div>
+            <label for="todo-category" class="field-label">Kategori</label>
+            <select id="todo-category" class="glass-select">
+              <option value="Kişisel">Kişisel</option>
+              <option value="İş">İş / Okul</option>
+              <option value="Sağlık">Sağlık</option>
+              <option value="Ev">Ev &amp; Düzen</option>
+              <option value="Finans">Finans</option>
+              <option value="Alışveriş">Alışveriş</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="todo-date" class="field-label">Tarih (Boş bırakılırsa Genel)</label>
+            <input id="todo-date" class="glass-input" type="date" min="2027-01-01" max="2027-12-31" />
+          </div>
+          <div>
+            <label for="todo-time" class="field-label">Saat (İsteğe bağlı)</label>
+            <input id="todo-time" class="glass-input" type="time" />
+          </div>
+        </div>
+        <div>
+          <label for="todo-note" class="field-label">Kısa Açıklama (İsteğe bağlı)</label>
+          <input id="todo-note" class="glass-input" type="text" maxlength="140" placeholder="Detay veya link..." />
+        </div>
+        <div class="row-between" style="padding-top: 4px;">
+          <button id="btn-delete-todo" type="button" class="glass-btn glass-btn-danger hidden">Sil</button>
+          <div style="display:flex; gap:8px; margin-left:auto;">
+            <button id="cancel-todo-modal" type="button" class="glass-btn">İptal</button>
+            <button type="submit" class="glass-btn glass-btn-primary">Kaydet</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Goal Modal -->
+  <div id="goal-modal" class="modal-backdrop hidden">
+    <div class="modal-panel stack">
+      <div class="row-between">
+        <h2 id="goal-modal-title" class="sec-title">2027 Hedefi</h2>
+        <button id="close-goal-modal" type="button" class="glass-btn glass-btn-icon glass-btn-sm" aria-label="Kapat">✕</button>
+      </div>
+      <form id="goal-form" class="stack">
+        <input type="hidden" id="goal-id" />
+        <div>
+          <label for="goal-title" class="field-label">Hedef Başlığı</label>
+          <input id="goal-title" class="glass-input" type="text" required maxlength="70" placeholder="Örn. 2027'de 24 kitap bitir" />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="goal-quarter" class="field-label">Dönem</label>
+            <select id="goal-quarter" class="glass-select">
+              <option value="2027 Yılı">Tüm 2027</option>
+              <option value="Q1 (Oca-Mar)">Q1 (Oca–Mar)</option>
+              <option value="Q2 (Nis-Haz)">Q2 (Nis–Haz)</option>
+              <option value="Q3 (Tem-Eyl)">Q3 (Tem–Eyl)</option>
+              <option value="Q4 (Eki-Ara)">Q4 (Eki–Ara)</option>
+            </select>
+          </div>
+          <div>
+            <label for="goal-category" class="field-label">Kategori</label>
+            <select id="goal-category" class="glass-select">
+              <option value="Gelişim">Kişisel Gelişim</option>
+              <option value="Sağlık">Sağlık &amp; Spor</option>
+              <option value="Üretkenlik">Üretkenlik</option>
+              <option value="Finans">Finans</option>
+              <option value="Zihin">Zihin &amp; Huzur</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="goal-current" class="field-label">Mevcut</label>
+            <input id="goal-current" class="glass-input tabular-nums" type="number" min="0" value="0" />
+          </div>
+          <div>
+            <label for="goal-target" class="field-label">Hedef</label>
+            <input id="goal-target" class="glass-input tabular-nums" type="number" min="1" value="100" />
+          </div>
+        </div>
+        <div>
+          <label for="goal-unit" class="field-label">Birim</label>
+          <input id="goal-unit" class="glass-input" type="text" maxlength="20" value="%" placeholder="%, kitap, km" />
+        </div>
+        <div class="row-between" style="padding-top: 4px;">
+          <button id="btn-delete-goal" type="button" class="glass-btn glass-btn-danger hidden">Sil</button>
+          <div style="display:flex; gap:8px; margin-left:auto;">
+            <button id="cancel-goal-modal" type="button" class="glass-btn">İptal</button>
+            <button type="submit" class="glass-btn glass-btn-primary">Kaydet</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sync & Install Modal -->
+  <div id="sync-modal" class="modal-backdrop hidden">
+    <div class="modal-panel stack">
+      <div class="row-between">
+        <h2 class="sec-title">Telefona Kurulum &amp; Veri Aktarımı</h2>
+        <button id="close-sync-modal" type="button" class="glass-btn glass-btn-icon glass-btn-sm" aria-label="Kapat">✕</button>
+      </div>
+
+      <div class="glass-subcard card-pad stack" style="gap: 6px; padding: 12px 14px;">
+        <div style="font-size: 13px; font-weight: 600;">Telefon Ana Ekranına Uygulama Gibi Ekle</div>
+        <div style="font-size: 12px; color: var(--text-muted);">
+          <strong>iPhone (Safari):</strong> Alt menüdeki <strong>Paylaş</strong> simgesine dokun → <strong>Ana Ekrana Ekle</strong>.<br />
+          <strong>Android (Chrome):</strong> Sağ üstteki <strong>⋮</strong> menüsüne dokun → <strong>Ana ekrana ekle / Uygulamayı yükle</strong>.
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <button id="btn-export-json" type="button" class="glass-btn">JSON Yedeği İndir</button>
+        <label class="glass-btn" style="cursor: pointer;">
+          <span>JSON Yedeği Yükle</span>
+          <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
+        </label>
+      </div>
+
+      <div class="stack" style="gap: 8px;">
+        <div class="row-between">
+          <label for="sync-code-box" class="field-label" style="margin:0;">Cihazlar Arası Hızlı Aktarım Kodu</label>
+          <button id="btn-copy-sync-code" type="button" class="glass-btn glass-btn-sm">Kodu Kopyala</button>
+        </div>
+        <textarea id="sync-code-box" class="glass-textarea" rows="3" style="font-family: ui-monospace, monospace; font-size: 12px;" placeholder="Başka cihazdan kopyaladığın kodu buraya yapıştır..."></textarea>
+        <div class="row-between">
+          <button id="btn-reset-demo" type="button" class="glass-btn glass-btn-sm glass-btn-danger">Verileri Sıfırla</button>
+          <button id="btn-apply-sync-code" type="button" class="glass-btn glass-btn-primary">Kodu Uygula</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
