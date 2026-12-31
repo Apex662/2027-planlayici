@@ -560,7 +560,7 @@ body {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px 12px;
   padding: 12px 14px;
 }
 
@@ -570,6 +570,25 @@ body {
   gap: 12px;
   min-width: 0;
   flex: 1;
+}
+
+.item-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 520px) {
+  .item-row {
+    flex-wrap: wrap;
+  }
+  .item-left {
+    flex: 1 1 100%;
+  }
+  .item-actions {
+    margin-left: auto;
+  }
 }
 
 .item-title {
@@ -669,15 +688,15 @@ body {
 .heatmap-days {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   padding-top: 22px;
   font-size: 12px;
   color: var(--text-muted);
-  line-height: 14px;
+  line-height: 13px;
 }
 
 .heatmap-days span {
-  height: 14px;
+  height: 13px;
 }
 
 .heatmap-months {
@@ -695,19 +714,19 @@ body {
 
 .heatmap-cols {
   display: flex;
-  gap: 4px;
+  gap: 3px;
 }
 
 .heatmap-col {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .heat-cell {
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
+  width: 13px;
+  height: 13px;
+  border-radius: 3.5px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   padding: 0;
   cursor: pointer;

@@ -430,13 +430,13 @@
     const isLast = activeDate >= "2027-12-31";
     return `
       <div class="row-between">
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <button id="btn-prev-day" type="button" class="glass-btn glass-btn-icon" ${isFirst ? "disabled" : ""} aria-label="Önceki Gün">${PREV_SVG}</button>
-          <div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:nowrap; min-width:0;">
+          <button id="btn-prev-day" type="button" class="glass-btn glass-btn-icon" style="flex-shrink:0;" ${isFirst ? "disabled" : ""} aria-label="Önceki Gün">${PREV_SVG}</button>
+          <div style="min-width:0;">
             <div style="font-size:15px; font-weight:650;">${escapeHtml(formatReadableDate(activeDate))}</div>
             ${subtitleText ? `<div class="sec-sub">${escapeHtml(subtitleText)}</div>` : ""}
           </div>
-          <button id="btn-next-day" type="button" class="glass-btn glass-btn-icon" ${isLast ? "disabled" : ""} aria-label="Sonraki Gün">${NEXT_SVG}</button>
+          <button id="btn-next-day" type="button" class="glass-btn glass-btn-icon" style="flex-shrink:0;" ${isLast ? "disabled" : ""} aria-label="Sonraki Gün">${NEXT_SVG}</button>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
           <input id="date-jump-input" class="glass-input" type="date" min="2027-01-01" max="2027-12-31" value="${activeDate}" style="width:auto; padding:6px 10px; font-size:12px;" />
@@ -476,7 +476,7 @@
             </div>
           </div>
         </div>
-        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+        <div class="item-actions">
           ${h.type === "counter" ? `
             <div class="counter-group">
               <button type="button" data-inc-habit="${escapeHtml(h.id)}" data-delta="-1" class="glass-btn glass-btn-icon glass-btn-sm" style="width:28px; height:28px;">−</button>
@@ -511,7 +511,7 @@
             </div>
           </div>
         </div>
-        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+        <div class="item-actions">
           <button type="button" data-edit-todo="${escapeHtml(t.id)}" class="glass-btn glass-btn-icon glass-btn-sm" title="Düzenle">${EDIT_SVG}</button>
           <button type="button" data-quick-del-todo="${escapeHtml(t.id)}" class="glass-btn glass-btn-icon glass-btn-sm glass-btn-danger" title="Sil">${TRASH_SVG}</button>
         </div>
@@ -955,7 +955,7 @@
       for (let r = 0; r < 7; r++) {
         const idx = w * 7 + r - startOffset;
         if (idx < 0 || idx >= 365) {
-          cells += `<div style="width:14px; height:14px;"></div>`;
+          cells += `<div style="width:13px; height:13px;"></div>`;
         } else {
           const dk = ALL_2027_KEYS[idx];
           const dt = parseDateKey(dk);
@@ -1021,7 +1021,7 @@
             </div>
             <div>
               <div class="heatmap-months">
-                ${monthHeaders.map((m) => `<span style="left:${m.week * 18}px;">${m.label}</span>`).join("")}
+                ${monthHeaders.map((m) => `<span style="left:${m.week * 16}px;">${m.label}</span>`).join("")}
               </div>
               <div class="heatmap-cols">${columnsHtml}</div>
             </div>
