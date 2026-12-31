@@ -48,12 +48,11 @@
           </svg>
         </button>
 
-        <button id="btn-open-sync" type="button" class="glass-btn" title="Yedekle, aktar ve telefona kur">
+        <button id="btn-sync-pill" type="button" class="glass-btn" title="Bulut Senkronizasyonu (GitHub Gist)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
-            <line x1="12" y1="18" x2="12.01" y2="18" />
+            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
           </svg>
-          <span>Yedek / Kur</span>
+          <span id="sync-pill-label">Bulut Eşitle</span>
         </button>
 
         <button id="btn-open-add-todo" type="button" class="glass-btn">
@@ -322,15 +321,56 @@
   <div id="sync-modal" class="modal-backdrop hidden">
     <div class="modal-panel stack">
       <div class="row-between">
-        <h2 class="sec-title">Telefona Kurulum &amp; Veri Aktarımı</h2>
+        <h2 class="sec-title">Bulut Eşitleme &amp; Android Widget</h2>
         <button id="close-sync-modal" type="button" class="glass-btn glass-btn-icon glass-btn-sm" aria-label="Kapat">✕</button>
       </div>
 
-      <div class="glass-subcard card-pad stack" style="gap: 6px; padding: 12px 14px;">
-        <div style="font-size: 13px; font-weight: 600;">Telefon Ana Ekranına Uygulama Gibi Ekle</div>
+      <!-- Cloud Sync (GitHub Gist) -->
+      <div class="glass-subcard stack" style="padding: 14px; gap: 10px;">
+        <div class="row-between">
+          <div style="font-size: 13px; font-weight: 600;">Otomatik Senkronizasyon (Özel GitHub Gist)</div>
+          <span id="gist-status-badge" class="pill">Bağlı değil</span>
+        </div>
         <div style="font-size: 12px; color: var(--text-muted);">
-          <strong>iPhone (Safari):</strong> Alt menüdeki <strong>Paylaş</strong> simgesine dokun → <strong>Ana Ekrana Ekle</strong>.<br />
-          <strong>Android (Chrome):</strong> Sağ üstteki <strong>⋮</strong> menüsüne dokun → <strong>Ana ekrana ekle / Uygulamayı yükle</strong>.
+          Bilgisayar, telefon tarayıcısı ve Android ana ekran widget'ın aynı özel Gist üzerinden otomatik senkronize olur.
+          <a href="https://github.com/settings/tokens/new?scopes=gist&description=2027-Planlayici-Sync" target="_blank" rel="noopener noreferrer" style="color:var(--accent); text-decoration:underline;">Buradan sadece <code>gist</code> izinli token al</a>.
+        </div>
+
+        <div>
+          <label for="gist-token-input" class="field-label">GitHub Token (sadece tarayıcında saklanır)</label>
+          <input id="gist-token-input" class="glass-input" type="password" autocomplete="off" placeholder="ghp_... veya github_pat_..." />
+        </div>
+
+        <div>
+          <div class="row-between" style="margin-bottom:6px;">
+            <label for="gist-id-input" class="field-label" style="margin:0;">Özel Gist ID</label>
+            <button id="btn-create-gist" type="button" class="glass-btn glass-btn-sm">Yeni Özel Gist Oluştur</button>
+          </div>
+          <input id="gist-id-input" class="glass-input" type="text" placeholder="Otomatik oluşturulur veya mevcut Gist ID'yi gir" />
+        </div>
+
+        <div class="row-between">
+          <button id="btn-disconnect-gist" type="button" class="glass-btn glass-btn-sm glass-btn-danger hidden">Bağlantıyı Kes</button>
+          <div style="display:flex; gap:8px; margin-left:auto; flex-wrap:wrap;">
+            <button id="btn-copy-widget-setup" type="button" class="glass-btn glass-btn-sm hidden">Widget Kurulum Kodu Kopyala</button>
+            <button id="btn-save-gist-sync" type="button" class="glass-btn glass-btn-sm glass-btn-primary">Bağla &amp; Eşitle</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Android Widget & PWA -->
+      <div class="glass-subcard stack" style="gap: 8px; padding: 12px 14px;">
+        <div style="font-size: 13px; font-weight: 600;">Android Ana Ekran Widget'ı &amp; Uygulama Kurulumu</div>
+        <div style="font-size: 12px; color: var(--text-muted);">
+          Ana ekranına canlı alışkanlık &amp; görev widget'ı eklemek için Android uygulamasını indirip yukarıdaki Widget Kurulum Kodunu yapıştırabilirsin.
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a href="https://github.com/Apex662/2027-planlayici/releases/latest/download/2027-planlayici-widget.apk" target="_blank" rel="noopener noreferrer" class="glass-btn glass-btn-sm glass-btn-primary">
+            Android Widget APK İndir
+          </a>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted);">
+          Tarayıcıdan eklemek için: <strong>Chrome ⋮ → Ana ekrana ekle</strong>.
         </div>
       </div>
 

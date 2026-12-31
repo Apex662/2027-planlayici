@@ -27,5 +27,25 @@
       "sizes": "any",
       "type": "image/svg+xml"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Bugünün Özeti",
+      "short_name": "Bugün",
+      "url": "./?tab=today",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Yapılacaklar Listesi",
+      "short_name": "Görevler",
+      "url": "./?tab=todos",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Günlük Yaz",
+      "short_name": "Günlük",
+      "url": "./?tab=journal",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    }
   ]
 }

@@ -143,6 +143,7 @@
         { id: "t3", title: "Okunacak kitap listesi hazırla", priority: "low", category: "Kişisel", date: "", time: "", note: "Genel yapılacaklar örneği", done: false }
       ],
       journal: {},
+      updatedAt: 0,
       goals: [
         { id: "g1", title: "2027'de 24 kitap bitir", quarter: "2027 Yılı", category: "Gelişim", current: 0, target: 24, unit: "kitap" },
         { id: "g2", title: "Düzenli spor rutini", quarter: "Q1 (Oca-Mar)", category: "Sağlık", current: 0, target: 48, unit: "antrenman" },
@@ -155,7 +156,6 @@
     const def = createDefaultState();
     if (!parsed || typeof parsed !== "object") return def;
     const journal = parsed.journal || {};
-    // Migrate v1 notes if present
     if (parsed.notes && !parsed.journal) {
       for (const dk of Object.keys(parsed.notes)) {
         const n = parsed.notes[dk];
@@ -171,6 +171,7 @@
     }
     return {
       version: 2,
+      updatedAt: Number(parsed.updatedAt) || 0,
       habits: Array.isArray(parsed.habits) ? parsed.habits : def.habits,
       logs: parsed.logs || {},
       todos: Array.isArray(parsed.todos) ? parsed.todos : [],
@@ -189,22 +190,155 @@
     }
   }
 
+  const GIST_CFG_KEY = "habit_planner_2027_gist_cfg";
+  const GIST_FILENAME = "planner-2027.json";
+
+  function loadGistCfg() {
+    try {
+      const raw = localStorage.getItem(GIST_CFG_KEY);
+      if (!raw) return { token: "", gistId: "" };
+      const p = JSON.parse(raw);
+      return { token: p.token || "", gistId: p.gistId || "" };
+    } catch (e) {
+      return { token: "", gistId: "" };
+    }
+  }
+
+  function saveGistCfg(cfg) {
+    try {
+      localStorage.setItem(GIST_CFG_KEY, JSON.stringify(cfg));
+    } catch (e) {}
+  }
+
+  function getInitialTabFromUrl() {
+    try {
+      const t = new URLSearchParams(window.location.search).get("tab");
+      if (["today", "todos", "journal", "week", "year"].includes(t)) return t;
+    } catch (e) {}
+    return "today";
+  }
+
   let state = loadState();
-  let currentTab = "today";
+  let gistCfg = loadGistCfg();
+  let currentTab = getInitialTabFromUrl();
   let activeDate = getInitialActiveDate();
   let activeWeekStart = getMondayOfWeek(activeDate);
-  let todoFilter = "today"; // today | all | general | done
+  let todoFilter = "today";
   let todoSearch = "";
   let journalSearch = "";
-  let yearSubTab = "heatmap"; // heatmap | stats
+  let yearSubTab = "heatmap";
   let yearFilterHabitId = "all";
   let selectedHeatmapDate = activeDate;
+  let syncTimer = null;
+  let syncStatus = gistCfg.token && gistCfg.gistId ? "ready" : "off";
 
-  function saveState() {
+  function updateSyncPillUi() {
+    const label = document.getElementById("sync-pill-label");
+    const badge = document.getElementById("gist-status-badge");
+    const disBtn = document.getElementById("btn-disconnect-gist");
+    const copyWidgetBtn = document.getElementById("btn-copy-widget-setup");
+    const configured = Boolean(gistCfg.token && gistCfg.gistId);
+
+    if (disBtn) disBtn.classList.toggle("hidden", !configured);
+    if (copyWidgetBtn) copyWidgetBtn.classList.toggle("hidden", !configured);
+
+    if (!configured) {
+      if (label) label.textContent = "Bulut Eşitle";
+      if (badge) { badge.textContent = "Bağlı değil"; badge.className = "pill"; }
+      return;
+    }
+    if (syncStatus === "syncing") {
+      if (label) label.textContent = "Eşitleniyor...";
+      if (badge) { badge.textContent = "Eşitleniyor..."; badge.className = "pill pill-warning"; }
+    } else if (syncStatus === "error") {
+      if (label) label.textContent = "Eşitleme Hatası";
+      if (badge) { badge.textContent = "Hata"; badge.className = "pill pill-danger"; }
+    } else {
+      if (label) label.textContent = "Senkron ✓";
+      if (badge) { badge.textContent = "Bağlı ✓"; badge.className = "pill pill-success"; }
+    }
+  }
+
+  async function pushToGist() {
+    if (!gistCfg.token || !gistCfg.gistId) return false;
+    syncStatus = "syncing";
+    updateSyncPillUi();
+    try {
+      const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistCfg.gistId)}`, {
+        method: "PATCH",
+        headers: {
+          "Authorization": `Bearer ${gistCfg.token}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          files: {
+            [GIST_FILENAME]: { content: JSON.stringify(state, null, 2) }
+          }
+        })
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      syncStatus = "ready";
+      updateSyncPillUi();
+      return true;
+    } catch (e) {
+      syncStatus = "error";
+      updateSyncPillUi();
+      return false;
+    }
+  }
+
+  async function pullAndMergeGist(quiet) {
+    if (!gistCfg.token || !gistCfg.gistId) return false;
+    syncStatus = "syncing";
+    updateSyncPillUi();
+    try {
+      const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistCfg.gistId)}?_t=${Date.now()}`, {
+        cache: "no-store",
+        headers: {
+          "Authorization": `Bearer ${gistCfg.token}`,
+          "Accept": "application/vnd.github+json"
+        }
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const file = data.files && data.files[GIST_FILENAME];
+      if (file && file.content) {
+        const remote = normalizeState(JSON.parse(file.content));
+        if (remote.updatedAt > (state.updatedAt || 0)) {
+          state = remote;
+          saveState(true);
+          render();
+          if (!quiet) showToast("Buluttan güncel veriler alındı");
+        } else if ((state.updatedAt || 0) > remote.updatedAt) {
+          await pushToGist();
+        }
+      } else {
+        await pushToGist();
+      }
+      syncStatus = "ready";
+      updateSyncPillUi();
+      return true;
+    } catch (e) {
+      syncStatus = "error";
+      updateSyncPillUi();
+      if (!quiet) showToast("Gist bağlantısı başarısız (token/ID kontrol et)");
+      return false;
+    }
+  }
+
+  function saveState(skipRemote) {
+    if (!skipRemote) {
+      state.updatedAt = Date.now();
+    }
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {
       showToast("Depolama alanı dolu olabilir.");
+    }
+    if (!skipRemote && gistCfg.token && gistCfg.gistId) {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => { pushToGist(); }, 1100);
     }
   }
 
@@ -1797,14 +1931,95 @@
 
   function openSyncModal() {
     syncBox.value = encodeSyncCode(state);
+    const tInp = document.getElementById("gist-token-input");
+    const gInp = document.getElementById("gist-id-input");
+    if (tInp) tInp.value = gistCfg.token || "";
+    if (gInp) gInp.value = gistCfg.gistId || "";
+    updateSyncPillUi();
     syncModal.classList.remove("hidden");
   }
 
   function closeSyncModal() { syncModal.classList.add("hidden"); }
 
-  document.getElementById("btn-open-sync").onclick = openSyncModal;
+  document.getElementById("btn-sync-pill").onclick = openSyncModal;
   document.getElementById("close-sync-modal").onclick = closeSyncModal;
   syncModal.onclick = (e) => { if (e.target === syncModal) closeSyncModal(); };
+
+  document.getElementById("btn-create-gist").onclick = async () => {
+    const token = document.getElementById("gist-token-input").value.trim();
+    if (!token) {
+      showToast("Önce GitHub token yapıştır");
+      return;
+    }
+    const btn = document.getElementById("btn-create-gist");
+    btn.disabled = true;
+    btn.textContent = "Oluşturuluyor...";
+    try {
+      state.updatedAt = state.updatedAt || Date.now();
+      const res = await fetch("https://api.github.com/gists", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          description: "2027 Planlayıcı Senkronizasyon Verisi (Özel)",
+          public: false,
+          files: {
+            [GIST_FILENAME]: { content: JSON.stringify(state, null, 2) }
+          }
+        })
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      document.getElementById("gist-id-input").value = data.id;
+      gistCfg = { token, gistId: data.id };
+      saveGistCfg(gistCfg);
+      syncStatus = "ready";
+      updateSyncPillUi();
+      showToast("Özel Gist oluşturuldu ve bağlandı!");
+    } catch (e) {
+      showToast("Gist oluşturulamadı (token iznini kontrol et)");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Yeni Özel Gist Oluştur";
+    }
+  };
+
+  document.getElementById("btn-save-gist-sync").onclick = async () => {
+    const token = document.getElementById("gist-token-input").value.trim();
+    const gistId = document.getElementById("gist-id-input").value.trim();
+    if (!token || !gistId) {
+      showToast("Token ve Gist ID gerekli (veya Yeni Özel Gist Oluştur'a bas)");
+      return;
+    }
+    gistCfg = { token, gistId };
+    saveGistCfg(gistCfg);
+    const ok = await pullAndMergeGist(false);
+    if (ok) showToast("Bulut eşitleme tamamlandı ✓");
+  };
+
+  document.getElementById("btn-copy-widget-setup").onclick = async () => {
+    if (!gistCfg.token || !gistCfg.gistId) return;
+    const payload = "PLAN2027:" + encodeSyncCode({ token: gistCfg.token, gistId: gistCfg.gistId });
+    try {
+      await navigator.clipboard.writeText(payload);
+      showToast("Widget kurulum kodu kopyalandı!");
+    } catch (e) {
+      showToast("Kopyalanamadı");
+    }
+  };
+
+  document.getElementById("btn-disconnect-gist").onclick = () => {
+    gistCfg = { token: "", gistId: "" };
+    saveGistCfg(gistCfg);
+    document.getElementById("gist-token-input").value = "";
+    document.getElementById("gist-id-input").value = "";
+    syncStatus = "off";
+    updateSyncPillUi();
+    showToast("Bulut bağlantısı kesildi");
+  };
 
   document.getElementById("btn-copy-sync-code").onclick = async () => {
     try {
@@ -1900,10 +2115,20 @@
     }
   });
 
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && gistCfg.token && gistCfg.gistId) {
+      pullAndMergeGist(true);
+    }
+  });
+
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
 
   initTheme();
+  updateSyncPillUi();
   render();
+  if (gistCfg.token && gistCfg.gistId) {
+    pullAndMergeGist(true);
+  }
 })();
